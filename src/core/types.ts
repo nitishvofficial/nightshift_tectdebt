@@ -21,6 +21,7 @@ export interface Issue {
 export interface RiskAssessment {
   issue: Issue;
   risk: RiskLevel;
+  score: number;
   eligible: boolean;
   requiresApproval: boolean;
   reasons: string[];
@@ -63,6 +64,9 @@ export interface TirionExecutionResult {
   stderr: string;
   durationMs: number;
   changedFiles: string[];
+  rateLimited?: boolean;
+  retryAfterMs?: number;
+  retryHint?: string;
 }
 
 export interface GitDiffInspection {
@@ -75,6 +79,7 @@ export interface GitDiffInspection {
   deletions: number;
   valid: boolean;
   reasons: string[];
+  diffHash?: string;
 }
 
 export interface TestExecutionResult {
@@ -88,14 +93,37 @@ export interface TestExecutionResult {
   durationMs: number;
 }
 
+export type SonarCeTaskStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "SUCCESS"
+  | "FAILED"
+  | "CANCELED"
+  | "TIMEOUT";
+
+export type SonarAnalysisScope = "branch" | "pull_request";
+
 export interface SonarReanalysisResult {
   triggered: boolean;
   resolved: boolean;
   issueId: string;
+  projectKey?: string;
+  branch?: string;
+  analysisScope?: SonarAnalysisScope;
+  repository?: string;
+  pullRequestKey?: string;
+  pullRequestBranch?: string;
+  pullRequestBase?: string;
+  analyzedFiles?: string[];
+  ceTaskId?: string;
+  ceTaskStatus?: SonarCeTaskStatus;
+  analysisId?: string;
   remainingStatus?: string;
   commandOutput?: string;
   error?: string;
   checkedAt: string;
+  afterIssueIds?: string[];
+  introducedIssueIds?: string[];
 }
 
 export interface PullRequestResult {
@@ -108,6 +136,9 @@ export interface PullRequestResult {
   baseBranch: string;
   title?: string;
   autoMerge: false;
+  provisional?: boolean;
+  draft?: boolean;
+  verificationState?: "PROVISIONAL" | "VERIFIED_FIXED" | "UNVERIFIED";
 }
 
 export type VerifiedFixStatus =
@@ -130,6 +161,16 @@ export interface VerifiedFixChain {
   status: VerifiedFixStatus;
   missingEvidence: string[];
   failureReason?: string;
+  baseline?: {
+    branch: string;
+    commit: string;
+    clean: boolean;
+    testResult?: TestExecutionResult;
+    buildResult?: TestExecutionResult;
+  };
+  buildResult?: TestExecutionResult;
+  workerIdentity?: { command: string; model?: string };
+  sonarEvidence?: { beforeIssueIds: string[]; afterIssueIds?: string[]; introducedIssueIds?: string[] };
   updatedAt: string;
 }
 

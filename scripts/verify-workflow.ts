@@ -1,11 +1,13 @@
+import "dotenv/config";
 import { tool, workflowToMermaid } from "@future-agi/omega-core";
 import { loadConfig } from "../src/core/config.js";
 import { runCommand } from "../src/core/process.js";
 import { createTechDebtWorkflow } from "../src/integrations/omega/orchestrator.js";
+import { resolveSonarScannerInvocation } from "../src/integrations/sonarqube/client.js";
 
 async function checkBinary(name: string, args: string[]): Promise<string> {
   try {
-    const res = await runCommand(name, args, { cwd: process.cwd(), timeoutMs: 5000 });
+    const res = await runCommand(name, args, { cwd: process.cwd(), timeoutMs: 10_000 });
     return res.exitCode === 0 ? "OK" : `EXIT ${res.exitCode}`;
   } catch {
     return "MISSING";
@@ -23,16 +25,18 @@ function noopTool(name: string) {
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const isWin = process.platform === "win32";
+  const scannerInvocation = resolveSonarScannerInvocation(
+    config.sonarScannerCommand,
+    ["--version"],
+    process.cwd()
+  );
 
   const binaries = {
     node: await checkBinary("node", ["--version"]),
+    java: await checkBinary("java", ["-version"]),
     git: await checkBinary("git", ["--version"]),
     tirion: await checkBinary(config.tirionCommand, ["--version"]),
-    sonarScanner: await checkBinary(
-      isWin && config.sonarScannerCommand === "sonar-scanner" ? "sonar-scanner.bat" : config.sonarScannerCommand,
-      ["--version"]
-    ),
+    sonarScanner: await checkBinary(scannerInvocation.command, scannerInvocation.args),
   };
 
   const envStatus = {

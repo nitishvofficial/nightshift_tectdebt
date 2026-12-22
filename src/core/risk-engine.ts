@@ -80,6 +80,12 @@ export function classifyRisk(issue: Issue): RiskLevel {
   return "LOW";
 }
 
+function riskScore(issue: Issue): number {
+  const severity = SEVERITY_RANK[issue.severity] * 20;
+  const type = issue.type === "VULNERABILITY" || issue.type === "SECURITY_HOTSPOT" ? 50 : issue.type === "BUG" ? 20 : 0;
+  return severity + type;
+}
+
 function hasDestructiveIndicator(issue: Issue): string | undefined {
   const ruleText = (issue.rule ?? "").toLowerCase();
   const titleText = `${issue.title} ${issue.message ?? ""}`.toLowerCase();
@@ -107,7 +113,9 @@ export function assessIssue(issue: Issue, options: RiskPolicyOptions = {}): Risk
   const minConfidence = options.minConfidence ?? 0.9;
   const maxSeverityRank = options.maxSeverityRank ?? 1;
   const risk = classifyRisk(issue);
+  const score = riskScore(issue);
   const reasons: string[] = [];
+  const scoreReason = `Risk score ${score}/130: ${issue.severity} severity contributes ${SEVERITY_RANK[issue.severity] * 20}; ${issue.type} type contributes ${issue.type === "VULNERABILITY" || issue.type === "SECURITY_HOTSPOT" ? 50 : issue.type === "BUG" ? 20 : 0}.`;
 
   if (issue.type === "VULNERABILITY" || issue.type === "SECURITY_HOTSPOT") {
     reasons.push(`Rejected: issue type ${issue.type} is excluded from autonomous fixes.`);
@@ -124,7 +132,7 @@ export function assessIssue(issue: Issue, options: RiskPolicyOptions = {}): Risk
 
   if (!Number.isFinite(issue.confidence) || issue.confidence < minConfidence) {
     reasons.push(
-      `Rejected: confidence ${issue.confidence.toFixed(2)} is below threshold ${minConfidence.toFixed(2)}.`
+      `Rejected: confidence ${Number.isFinite(issue.confidence) ? issue.confidence.toFixed(2) : "invalid"} is below threshold ${minConfidence.toFixed(2)}.`
     );
   }
 
@@ -139,7 +147,7 @@ export function assessIssue(issue: Issue, options: RiskPolicyOptions = {}): Risk
     }
   }
 
-  const eligible = reasons.length === 0;
+  const eligible = !reasons.some((reason) => reason.startsWith("Rejected:"));
   const requiresApproval = !eligible && (risk === "HIGH" || risk === "CRITICAL" || destructiveReason !== undefined);
 
   if (eligible) {
@@ -147,10 +155,12 @@ export function assessIssue(issue: Issue, options: RiskPolicyOptions = {}): Risk
       `Selected: low-risk CODE_SMELL with severity ${issue.severity} and confidence ${issue.confidence.toFixed(2)}.`
     );
   }
+  reasons.push(scoreReason);
 
   return {
     issue,
     risk,
+    score,
     eligible,
     requiresApproval,
     reasons,
@@ -158,7 +168,7 @@ export function assessIssue(issue: Issue, options: RiskPolicyOptions = {}): Risk
 }
 
 export function analyzeIssues(issues: readonly Issue[], options: RiskPolicyOptions = {}): RiskAnalysisResult {
-  const assessments = issues.map((issue) => assessIssue(issue, options));
+  const assessments = issues.map((issue) => assessIssue(issue, options)).sort((a, b) => b.score - a.score || a.issue.id.localeCompare(b.issue.id));
   const selected: FixCandidate[] = [];
   const rejected: RiskAssessment[] = [];
 

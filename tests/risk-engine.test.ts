@@ -122,4 +122,54 @@ describe("TechDebt risk engine", () => {
     });
     expect(assessment.eligible).toBe(false);
   });
+
+  it("scores severity and security type, and orders assessments deterministically", () => {
+    const security: Issue = { id: "SEC", title: "Security issue", severity: "MINOR", type: "VULNERABILITY", confidence: 0.99 };
+    const major: Issue = { id: "MAJOR", title: "Major smell", severity: "MAJOR", type: "CODE_SMELL", confidence: 0.99 };
+    const minor: Issue = { id: "MINOR", title: "Minor smell", severity: "MINOR", type: "CODE_SMELL", confidence: 0.99 };
+    const result = analyzeIssues([minor, major, security]);
+    expect(result.assessments.map((a) => a.issue.id)).toEqual(["SEC", "MAJOR", "MINOR"]);
+    expect(result.assessments.map((a) => a.score)).toEqual([70, 40, 20]);
+    expect(result.assessments[0]?.reasons.join(" ")).toContain("VULNERABILITY type contributes 50");
+  });
+
+  it("uses issue id as stable tie breaker", () => {
+    const result = analyzeIssues([
+      { id: "Z", title: "z", severity: "MINOR", type: "CODE_SMELL", confidence: 0.95 },
+      { id: "A", title: "a", severity: "MINOR", type: "CODE_SMELL", confidence: 0.95 },
+    ]);
+    expect(result.assessments.map((a) => a.issue.id)).toEqual(["A", "Z"]);
+  });
+
+  it("matches decisions for all six saved SonarCloud issue characteristics", () => {
+    const actual = [
+      { id: "AaKcnKX2q_skhfTISSA9", severity: "CRITICAL", type: "BUG", confidence: 0.75 },
+      ...["AaKcnKWoq_skhfTISSA8", "AaKcnKX3q_skhfTISSA-", "AaKcnKX5q_skhfTISSA_", "AaKcnKX6q_skhfTISSBA", "AaKcnKX6q_skhfTISSBB"].map((id) => ({ id, severity: "MAJOR", type: "CODE_SMELL", confidence: 0.82 })),
+    ] as const;
+    const result = analyzeIssues(actual.map((item) => ({ ...item, title: "Sonar issue", severity: item.severity as Issue["severity"], type: item.type as Issue["type"] })));
+    expect(result.selected).toHaveLength(0);
+    const bug = result.assessments.find((a) => a.issue.id === actual[0].id)!;
+    expect(bug.score).toBe(80);
+    expect(bug.reasons.filter((reason) => reason.startsWith("Rejected:"))).toEqual([
+      "Rejected: only CODE_SMELL issues are eligible for autonomous fixes (got BUG).",
+      "Rejected: severity CRITICAL exceeds maximum allowed autonomous severity.",
+      "Rejected: confidence 0.75 is below threshold 0.90.",
+    ]);
+    for (const item of actual.slice(1)) {
+      const assessment = result.assessments.find((a) => a.issue.id === item.id)!;
+      expect(assessment.score).toBe(40);
+      expect(assessment.reasons.filter((reason) => reason.startsWith("Rejected:"))).toEqual([
+        "Rejected: severity MAJOR exceeds maximum allowed autonomous severity.",
+        "Rejected: confidence 0.82 is below threshold 0.90.",
+      ]);
+    }
+  });
+
+  it("enforces exact severity and confidence boundaries and rejects malformed confidence", () => {
+    const make = (id: string, severity: Issue["severity"], confidence: number): Issue => ({ id, title: "Code smell", severity, type: "CODE_SMELL", confidence });
+    expect(assessIssue(make("minor-boundary", "MINOR", 0.9)).eligible).toBe(true);
+    expect(assessIssue(make("major-boundary", "MAJOR", 1)).reasons).toContain("Rejected: severity MAJOR exceeds maximum allowed autonomous severity.");
+    expect(assessIssue(make("confidence-below", "MINOR", 0.899)).reasons).toContain("Rejected: confidence 0.90 is below threshold 0.90.");
+    expect(assessIssue(make("missing-confidence", "INFO", Number.NaN)).reasons.some((reason) => reason.includes("confidence invalid"))).toBe(true);
+  });
 });
