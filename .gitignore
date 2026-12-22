@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+runs/
+reports/*.json
+reports/*.md
+*.log
