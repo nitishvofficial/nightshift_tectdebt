@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "soakId": "soak-accel-30m-20261223",
+  "status": "INTERRUPTED",
+  "dryRun": true,
+  "repoPath": "E:\\project2\\techdebt-soak\\repo",
+  "baseBranch": "main",
+  "pushAuthorized": false,
+  "autoMerge": false,
+  "targetDurationMs": 21600000,
+  "heartbeatIntervalMs": 60000,
+  "cycleIntervalMs": 120000,
+  "startedAt": "2026-12-23T11:13:08.809Z",
+  "updatedAt": "2026-12-23T11:44:34.191Z",
+  "elapsedMs": 1815004,
+  "wallSpanMs": 1885382,
+  "cyclesAttempted": 16,
+  "cyclesSucceeded": 16,
+  "cyclesFailed": 0,
+  "cyclesBlocked": 0,
+  "heartbeatsEmitted": 30,
+  "resumedCount": 1,
+  "segments": [
+    {
+      "startedAt": "2026-12-23T11:13:08.809Z",
+      "pid": 12024,
+      "resumed": false,
+      "endedAt": "2026-12-23T11:28:08.929Z"
+    },
+    {
+      "startedAt": "2026-12-23T11:29:19.307Z",
+      "pid": 17748,
+      "resumed": true,
+      "endedAt": "2026-12-23T11:44:34.191Z"
+    }
+  ],
+  "circuitBreaker": {
+    "state": "CLOSED",
+    "consecutiveFailures": 0,
+    "totalFailures": 0,
+    "openCount": 0
+  },
+  "logStats": {
+    "events": {
+      "linesWritten": 66,
+      "bytesWritten": 19145,
+      "rotations": 4
+    },
+    "resourceSamples": {
+      "linesWritten": 46,
+      "bytesWritten": 26158,
+      "rotations": 6
+    }
+  },
+  "resourceLimits": {
+    "minFreeDiskMb": 500,
+    "minFreeRamMb": 512,
+    "maxProcessRssMb": 2048
+  },
+  "pid": 17748,
+  "host": "Nitish",
+  "lastCheckpointId": "cp-0030-0016-2026-12-23T11-44-34-191Z",
+  "lastResourceSample": {
+    "timestamp": "2026-12-23T11:44:19.442Z",
+    "pid": 17748,
+    "uptimeSec": 912.02,
+    "cpuPercent": 0.03,
+    "cpuUserMicros": 16875000,
+    "cpuSystemMicros": 3031000,
+    "processRssMb": 241.94,
+    "heapUsedMb": 92.56,
+    "systemTotalRamMb": 16024.5,
+    "systemFreeRamMb": 3006.29,
+    "disk": [
+      {
+        "path": "E:\\project2\\techdebt\\reports\\soaks",
+        "resolvedPath": "E:\\project2\\techdebt\\reports\\soaks",
+        "freeMb": 129376.88,
+        "totalMb": 151548,
+        "available": true
+      },
+      {
+        "path": "E:\\project2\\techdebt",
+        "resolvedPath": "E:\\project2\\techdebt",
+        "freeMb": 129376.88,
+        "totalMb": 151548,
+        "available": true
+      }
+    ],
+    "healthy": true,
+    "violations": []
+  },
+  "lastCycleAt": "2026-12-23T11:43:19.482Z",
+  "lastHeartbeatAt": "2026-12-23T11:44:19.442Z",
+  "endedAt": "2026-12-23T11:44:34.191Z",
+  "terminationReason": "CONTROLLED_SESSION_LIMIT: Session runtime reached maxSessionMs (914880ms) before targetDurationMs (21600000ms)."
+}

@@ -1,0 +1,23 @@
+{
+  "checkpointId": "cp-0000-0002-2026-12-23T11-12-41-431Z",
+  "soakId": "soak-accel-cb-20261223",
+  "timestamp": "2026-12-23T11:12:41.431Z",
+  "status": "RUNNING",
+  "reason": "cycle_finished",
+  "elapsedMs": 159,
+  "cyclesAttempted": 2,
+  "cyclesSucceeded": 0,
+  "cyclesFailed": 2,
+  "heartbeatsEmitted": 0,
+  "circuitBreaker": {
+    "state": "OPEN",
+    "consecutiveFailures": 2,
+    "totalFailures": 2,
+    "openCount": 1,
+    "openedAt": "2026-12-23T11:12:41.423Z",
+    "cooldownUntil": "2026-12-23T11:12:42.423Z",
+    "lastError": "HTTP 429 Too Many Requests; retry after 1s",
+    "lastRetryAfterMs": 1000
+  },
+  "summarySnapshotPath": "E:\\project2\\techdebt\\reports\\soaks\\soak-accel-cb-20261223\\soak-summary.json"
+}

@@ -1,0 +1,12 @@
+{
+  "soakId": "soak-accel-cb-20261223",
+  "timestamp": "2026-12-23T11:12:41.423Z",
+  "kind": "cycle_error",
+  "reason": "HTTP 429 Too Many Requests; retry after 1s",
+  "detail": {
+    "cycleIndex": 2,
+    "runId": "soak-accel-cb-20261223-cycle-0002",
+    "status": "FAILED",
+    "retryAfterMs": 1000
+  }
+}

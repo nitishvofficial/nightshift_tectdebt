@@ -1,0 +1,19 @@
+{
+  "checkpointId": "cp-0006-0004-2026-12-23T11-19-08-903Z",
+  "soakId": "soak-accel-30m-20261223",
+  "timestamp": "2026-12-23T11:19:08.903Z",
+  "status": "RUNNING",
+  "reason": "cycle_finished",
+  "elapsedMs": 360094,
+  "cyclesAttempted": 4,
+  "cyclesSucceeded": 4,
+  "cyclesFailed": 0,
+  "heartbeatsEmitted": 6,
+  "circuitBreaker": {
+    "state": "CLOSED",
+    "consecutiveFailures": 0,
+    "totalFailures": 0,
+    "openCount": 0
+  },
+  "summarySnapshotPath": "E:\\project2\\techdebt\\reports\\soaks\\soak-accel-30m-20261223\\soak-summary.json"
+}

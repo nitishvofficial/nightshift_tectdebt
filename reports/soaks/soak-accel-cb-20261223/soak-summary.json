@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "soakId": "soak-accel-cb-20261223",
+  "status": "FAILED",
+  "dryRun": false,
+  "repoPath": "E:\\project2\\techdebt-soak\\repo",
+  "baseBranch": "main",
+  "pushAuthorized": false,
+  "autoMerge": false,
+  "targetDurationMs": 21600000,
+  "heartbeatIntervalMs": 60000,
+  "cycleIntervalMs": 100,
+  "startedAt": "2026-12-23T11:12:41.272Z",
+  "updatedAt": "2026-12-23T11:12:42.434Z",
+  "elapsedMs": 1162,
+  "wallSpanMs": 1162,
+  "cyclesAttempted": 3,
+  "cyclesSucceeded": 0,
+  "cyclesFailed": 3,
+  "cyclesBlocked": 0,
+  "heartbeatsEmitted": 0,
+  "resumedCount": 0,
+  "segments": [
+    {
+      "startedAt": "2026-12-23T11:12:41.272Z",
+      "pid": 13308,
+      "resumed": false,
+      "endedAt": "2026-12-23T11:12:42.434Z"
+    }
+  ],
+  "circuitBreaker": {
+    "state": "OPEN",
+    "consecutiveFailures": 3,
+    "totalFailures": 3,
+    "openCount": 2,
+    "openedAt": "2026-12-23T11:12:42.434Z",
+    "cooldownUntil": "2026-12-23T11:12:43.434Z",
+    "lastError": "HTTP 429 Too Many Requests; retry after 1s",
+    "lastRetryAfterMs": 1000
+  },
+  "logStats": {
+    "events": {
+      "linesWritten": 11,
+      "bytesWritten": 2624,
+      "rotations": 0
+    },
+    "resourceSamples": {
+      "linesWritten": 3,
+      "bytesWritten": 1728,
+      "rotations": 0
+    }
+  },
+  "resourceLimits": {
+    "minFreeDiskMb": 500,
+    "minFreeRamMb": 512,
+    "maxProcessRssMb": 2048
+  },
+  "pid": 13308,
+  "host": "Nitish",
+  "lastCheckpointId": "cp-0000-0003-2026-12-23T11-12-42-434Z",
+  "lastResourceSample": {
+    "timestamp": "2026-12-23T11:12:42.430Z",
+    "pid": 13308,
+    "uptimeSec": 13.11,
+    "cpuPercent": 1.48,
+    "cpuUserMicros": 16453000,
+    "cpuSystemMicros": 2671000,
+    "processRssMb": 576.32,
+    "heapUsedMb": 200.52,
+    "systemTotalRamMb": 16024.5,
+    "systemFreeRamMb": 934.74,
+    "disk": [
+      {
+        "path": "E:\\project2\\techdebt\\reports\\soaks",
+        "resolvedPath": "E:\\project2\\techdebt\\reports\\soaks",
+        "freeMb": 129376.95,
+        "totalMb": 151548,
+        "available": true
+      },
+      {
+        "path": "E:\\project2\\techdebt-soak\\repo",
+        "resolvedPath": "E:\\project2\\techdebt-soak\\repo",
+        "freeMb": 129376.95,
+        "totalMb": 151548,
+        "available": true
+      }
+    ],
+    "healthy": true,
+    "violations": []
+  },
+  "lastCycleAt": "2026-12-23T11:12:42.430Z",
+  "endedAt": "2026-12-23T11:12:42.434Z",
+  "terminationReason": "CIRCUIT_BREAKER_EXHAUSTED: HTTP 429 Too Many Requests; retry after 1s"
+}
